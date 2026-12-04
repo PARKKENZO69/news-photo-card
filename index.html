@@ -195,6 +195,22 @@
       cursor: pointer;
     }
     .export-btn:hover { filter: brightness(1.08); }
+    .ads-section {
+      max-width: 1200px;
+      width: 100%;
+      margin: 12px auto 28px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .ad-box {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
     @media (max-width: 1200px) {
       .studio { grid-template-columns: 1fr; }
       .panel { max-height: none; }
@@ -297,13 +313,30 @@
     </div>
   </div>
 
-  <!-- Adsterra Banner Ad Slot -->
-  <div id="adsterra-banner-wrap" style="max-width: 1100px; width: 100%; margin: 12px auto 24px; padding: 0 16px; display: flex; justify-content: center; align-items: center; min-height: 60px;">
-    <!-- এখানের নিচে তোমার Adsterra Banner <script> কোড পেস্ট করো -->
+  <!-- Adsterra Display Ads Section -->
+  <div class="ads-section">
+    <!-- 300x250 Banner Ad -->
+    <div class="ad-box">
+      <script>
+        atOptions = {
+          'key' : 'e69841f0205b30e01685cec2892e9cd1',
+          'format' : 'iframe',
+          'height' : 250,
+          'width' : 300,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bicea.org/22/e69841f0205b30e01685cec2892e9cd1"></script>
+    </div>
+
+    <!-- Native Banner Ad -->
+    <div class="ad-box">
+      <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/ca3a7c3a2163275176f511d0fc1632e4"></script>
+      <div id="container-ca3a7c3a2163275176f511d0fc1632e4"></div>
+    </div>
   </div>
 
   <script>
-    // Safe rounded rectangle helper for all browsers
     function drawRoundRect(ctx, x, y, w, h, r) {
       if (w < 2 * r) r = w / 2;
       if (h < 2 * r) r = h / 2;
@@ -660,7 +693,6 @@
         return;
       }
 
-      // Default: classic-bottom & light-editorial
       const photoH = Math.round(H * 0.56);
       drawPhoto(0, 0, W, photoH);
       drawBadgeAndBrand(44, 38, W - 88, st.accent);
@@ -743,5 +775,8 @@
       document.fonts.ready.then(renderCanvas);
     }
   </script>
+
+  <!-- Popunder / Social Bar Script -->
+  <script data-cfasync="false" src="https://bicea.org/14/fde3d2bf16d649fe0cf5a2adf50525b6"></script>
 </body>
 </html>
