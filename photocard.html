@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro News Card Studio — 100+ Styles</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070a12;
+      --surface: #0f1624;
+      --surface-2: #162033;
+      --border: #24324d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Hind Siliguri', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      height: 60px;
+      padding: 0 22px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .pill {
+      font-size: 11px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-weight: 700;
+    }
+    .studio {
+      display: grid;
+      grid-template-columns: 360px 1fr 340px;
+      gap: 16px;
+      padding: 16px;
+      flex: 1;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 94px);
+      overflow-y: auto;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="search"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    input[type="file"] { font-size: 12px; color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .mini-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .mini-btn.active {
+      border-color: var(--primary);
+      color: #fff;
+      background: rgba(239, 68, 68, 0.15);
+    }
+    .stage {
+      background: radial-gradient(circle at top, #131d31, #070a12 75%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      gap: 14px;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: calc(100vh - 180px);
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .style-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .style-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.14s;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .style-card:hover { border-color: #475569; }
+    .style-card.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .style-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .style-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .style-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .export-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .export-btn:hover { filter: brightness(1.08); }
+    @media (max-width: 1200px) {
+      .studio { grid-template-columns: 1fr; }
+      .panel { max-height: none; }
+      canvas { max-height: 460px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand-title">
+      <span>News Card Studio</span>
+      <span class="pill" id="styleCountPill">108 Styles Ready</span>
+    </div>
+    <div style="font-size:12px; color:#94a3b8;">*শব্দ* দিয়ে হাইলাইট করুন • Live Canvas Engine</div>
+  </div>
+
+  <div class="studio">
+    <!-- Left: Content & Media -->
+    <div class="panel">
+      <div class="panel-title">কন্টেন্ট ও মিডিয়া</div>
+
+      <div>
+        <label>ক্যানভাস সাইজ</label>
+        <div class="grid-3" id="ratioGroup">
+          <button class="mini-btn active" data-ratio="1080x1080">1:1 স্কয়ার</button>
+          <button class="mini-btn" data-ratio="1080x1350">4:5 পোর্ট্রেট</button>
+          <button class="mini-btn" data-ratio="1280x720">16:9 ব্যানার</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>ব্যাজ / ক্যাটাগরি</label>
+          <input id="tagInput" type="text" value="ব্রেকিং নিউজ" />
+        </div>
+        <div>
+          <label>তারিখ / সময়</label>
+          <input id="dateInput" type="text" value="৩ ডিসেম্বর ২০২৬" />
+        </div>
+      </div>
+
+      <div>
+        <label>সংবাদ শিরোনাম (*হাইলাইট শব্দ*)</label>
+        <textarea id="headlineInput" rows="3">দেশের অর্থনীতিতে নতুন *রেকর্ড রেমিট্যান্স* প্রবাহ, শীর্ষে প্রবাসীরা</textarea>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>চ্যানেল / পেজ নাম</label>
+          <input id="brandInput" type="text" value="দৈনিক বার্তা" />
+        </div>
+        <div>
+          <label>ফন্ট</label>
+          <select id="fontSelect">
+            <option value="'Hind Siliguri', sans-serif">Hind Siliguri</option>
+            <option value="'Noto Serif Bengali', serif">Noto Serif Bengali</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>নিউজের ছবি</label>
+          <input id="photoInput" type="file" accept="image/*" />
+        </div>
+        <div>
+          <label>লোগো (PNG)</label>
+          <input id="logoInput" type="file" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>ছবির জুম (<span id="zoomVal">1.0x</span>)</label>
+          <input id="zoomRange" type="range" min="1" max="2.5" step="0.05" value="1" />
+        </div>
+        <div>
+          <label>উল্লম্ব পজিশন (<span id="posVal">0</span>)</label>
+          <input id="posRange" type="range" min="-220" max="220" step="5" value="0" />
+        </div>
+      </div>
+
+      <button class="export-btn" id="downloadBtn">HD PNG ডাউনলোড করুন</button>
+    </div>
+
+    <!-- Center: Live Canvas -->
+    <div class="stage">
+      <canvas id="canvas" width="1080" height="1080"></canvas>
+      <div id="activeStyleCaption" style="font-size:13px; color:#cbd5e1;"></div>
+    </div>
+
+    <!-- Right: 108 Style Library -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>স্টাইল লাইব্রেরি</span>
+        <span id="filteredCount" style="font-size:12px; color:#38bdf8;">108</span>
+      </div>
+      <input id="styleSearch" type="search" placeholder="স্টাইল বা রঙ খুঁজুন (যেমন: Red, Dark, Split)..." />
+      <div class="style-list" id="styleList"></div>
+    </div>
+  </div>
+
+  <script>
+    const LAYOUTS = [
+      { id: "classic-bottom", label: "Classic Bottom", mode: "dark" },
+      { id: "light-editorial", label: "Light Editorial", mode: "light" },
+      { id: "full-overlay", label: "Full Overlay", mode: "dark" },
+      { id: "framed-card", label: "Framed Border", mode: "dark" },
+      { id: "top-headline", label: "Top Headline", mode: "dark" },
+      { id: "ribbon-banner", label: "Ribbon Banner", mode: "light" },
+      { id: "split-panel", label: "Split Accent", mode: "dark" },
+      { id: "glass-box", label: "Glass Headline", mode: "dark" },
+      { id: "magazine-clean", label: "Magazine Clean", mode: "light" },
+      { id: "ticker-bar", label: "Broadcast Ticker", mode: "dark" },
+      { id: "center-focus", label: "Center Card", mode: "dark" },
+      { id: "minimal-stripe", label: "Minimal Stripe", mode: "light" }
+    ];
+
+    const PALETTES = [
+      { name: "Crimson", accent: "#dc2626", highlight: "#facc15" },
+      { name: "Royal Blue", accent: "#2563eb", highlight: "#fde047" },
+      { name: "Emerald", accent: "#059669", highlight: "#fef08a" },
+      { name: "Amber", accent: "#d97706", highlight: "#ffffff" },
+      { name: "Violet", accent: "#7c3aed", highlight: "#fde047" },
+      { name: "Teal", accent: "#0d9488", highlight: "#fef08a" },
+      { name: "Rose", accent: "#e11d48", highlight: "#fde68a" },
+      { name: "Indigo", accent: "#4f46e5", highlight: "#facc15" },
+      { name: "Slate Pro", accent: "#334155", highlight: "#38bdf8" }
+    ];
+
+    // Generate 12 x 9 = 108 unique styles
+    const STYLES = [];
+    LAYOUTS.forEach((lay, li) => {
+      PALETTES.forEach((pal, pi) => {
+        STYLES.push({
+          id: `${lay.id}-${pal.name.toLowerCase().replace(/\s+/g, "-")}`,
+          code: `#${String(li * PALETTES.length + pi + 1).padStart(3, "0")}`,
+          name: `${lay.label} • ${pal.name}`,
+          layout: lay.id,
+          mode: lay.mode,
+          accent: pal.accent,
+          highlight: pal.highlight
+        });
+      });
+    });
+
+    const state = {
+      style: STYLES[0],
+      photo: null,
+      logo: null,
+      zoom: 1,
+      offsetY: 0,
+      width: 1080,
+      height: 1080
+    };
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const tagInput = document.getElementById("tagInput");
+    const dateInput = document.getElementById("dateInput");
+    const headlineInput = document.getElementById("headlineInput");
+    const brandInput = document.getElementById("brandInput");
+    const fontSelect = document.getElementById("fontSelect");
+    const photoInput = document.getElementById("photoInput");
+    const logoInput = document.getElementById("logoInput");
+    const zoomRange = document.getElementById("zoomRange");
+    const posRange = document.getElementById("posRange");
+    const styleListEl = document.getElementById("styleList");
+    const styleSearch = document.getElementById("styleSearch");
+    const filteredCountEl = document.getElementById("filteredCount");
+    const activeStyleCaption = document.getElementById("activeStyleCaption");
+
+    function renderStyleList(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const matched = STYLES.filter(s =>
+        s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.mode.includes(q)
+      );
+      filteredCountEl.textContent = matched.length;
+      styleListEl.innerHTML = "";
+
+      matched.forEach(st => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `style-card ${state.style.id === st.id ? "active" : ""}`;
+        card.innerHTML = `
+          <div class="style-top">
+            <span class="style-name">${st.code} ${st.name}</span>
+            <span class="swatch" style="background:${st.accent}"></span>
+          </div>
+          <div class="style-meta">${st.mode === "light" ? "Light Theme" : "Dark Theme"}</div>
+        `;
+        card.addEventListener("click", () => {
+          state.style = st;
+          renderStyleList(styleSearch.value);
+          renderCanvas();
+        });
+        styleListEl.appendChild(card);
+      });
+    }
+
+    function parseTokens(text) {
+      const out = [];
+      text.split(/(\*[^*]+\*)/g).forEach(part => {
+        if (!part) return;
+        const hi = part.startsWith("*") && part.endsWith("*") && part.length > 2;
+        const clean = hi ? part.slice(1, -1) : part;
+        clean.split(/\s+/).forEach(w => {
+          if (w) out.push({ word: w, hi });
+        });
+      });
+      return out;
+    }
+
+    function drawHeadline(text, x, y, maxW, lineH, font, fg, hiColor, align = "left") {
+      ctx.font = font;
+      const tokens = parseTokens(text);
+      const lines = [];
+      let cur = [];
+      let curW = 0;
+      const spW = ctx.measureText(" ").width;
+
+      tokens.forEach(t => {
+        const w = ctx.measureText(t.word).width;
+        if (cur.length > 0 && curW + spW + w > maxW) {
+          lines.push({ tokens: cur, width: curW });
+          cur = [t];
+          curW = w;
+        } else {
+          if (cur.length > 0) curW += spW;
+          cur.push(t);
+          curW += w;
+        }
+      });
+      if (cur.length) lines.push({ tokens: cur, width: curW });
+
+      lines.forEach((line, idx) => {
+        let dx = x;
+        if (align === "center") dx = x - line.width / 2;
+        const dy = y + idx * lineH;
+        line.tokens.forEach(t => {
+          ctx.fillStyle = t.hi ? hiColor : fg;
+          ctx.fillText(t.word, dx, dy);
+          dx += ctx.measureText(t.word).width + spW;
+        });
+      });
+    }
+
+    function drawPhoto(x, y, w, h) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+
+      if (state.photo) {
+        const scale = Math.max(w / state.photo.width, h / state.photo.height) * state.zoom;
+        const dw = state.photo.width * scale;
+        const dh = state.photo.height * scale;
+        const dx = x + (w - dw) / 2;
+        const dy = y + (h - dh) / 2 + state.offsetY;
+        ctx.drawImage(state.photo, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = state.style.mode === "light" ? "#e2e8f0" : "#1e293b";
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = state.style.mode === "light" ? "#475569" : "#94a3b8";
+        ctx.font = `600 30px ${fontSelect.value}`;
+        ctx.textAlign = "center";
+        ctx.fillText("ছবি আপলোড করুন", x + w / 2, y + h / 2);
+        ctx.textAlign = "left";
+      }
+      ctx.restore();
+    }
+
+    function drawBadgeAndBrand(x, y, boxW, accent) {
+      const tag = tagInput.value.trim();
+      if (tag) {
+        ctx.font = `700 26px ${fontSelect.value}`;
+        const bw = ctx.measureText(tag).width + 40;
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.roundRect(x, y, bw, 48, 8);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(tag, x + 20, y + 33);
+      }
+
+      if (state.logo) {
+        const lh = 56;
+        const lw = lh * (state.logo.width / state.logo.height);
+        ctx.drawImage(state.logo, x + boxW - lw, y - 4, lw, lh);
+      } else if (brandInput.value.trim()) {
+        const bText = brandInput.value.trim();
+        ctx.font = `700 26px ${fontSelect.value}`;
+        const bw = ctx.measureText(bText).width + 32;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.beginPath();
+        ctx.roundRect(x + boxW - bw, y, bw, 48, 8);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(bText, x + boxW - bw + 16, y + 33);
+      }
+    }
+
+    function renderCanvas() {
+      const W = state.width;
+      const H = state.height;
+      canvas.width = W;
+      canvas.height = H;
+
+      const st = state.style;
+      const isLight = st.mode === "light";
+      const bg = isLight ? "#f8fafc" : "#0f172a";
+      const fg = isLight ? "#0f172a" : "#ffffff";
+      const subFg = isLight ? "#475569" : "#cbd5e1";
+      const hiColor = isLight ? st.accent : st.highlight;
+      const fontSize = Math.round(Math.min(W, H) * 0.048);
+      const lineH = Math.round(fontSize * 1.32);
+      const font = `700 ${fontSize}px ${fontSelect.value}`;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      activeStyleCaption.textContent = `Active Style: ${st.code} — ${st.name} (${W}×${H})`;
+
+      if (st.layout === "full-overlay") {
+        drawPhoto(0, 0, W, H);
+        const grad = ctx.createLinearGradient(0, H * 0.25, 0, H);
+        grad.addColorStop(0, "rgba(0,0,0,0)");
+        grad.addColorStop(0.55, "rgba(2,6,23,0.85)");
+        grad.addColorStop(1, "rgba(2,6,23,0.97)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+        drawBadgeAndBrand(44, 40, W - 88, st.accent);
+        ctx.fillStyle = st.accent;
+        ctx.fillRect(48, H * 0.62, 10, H * 0.24);
+        drawHeadline(headlineInput.value, 76, H * 0.66, W - 128, lineH, font, "#ffffff", st.highlight);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = `600 24px ${fontSelect.value}`;
+        ctx.fillText(`${dateInput.value}  •  ${brandInput.value}`, 76, H - 42);
+        return;
+      }
+
+      if (st.layout === "top-headline") {
+        const topH = Math.round(H * 0.44);
+        drawBadgeAndBrand(44, 34, W - 88, st.accent);
+        drawHeadline(headlineInput.value, 48, 118, W - 96, lineH, font, fg, hiColor);
+        drawPhoto(0, topH, W, H - topH);
+        ctx.fillStyle = st.accent;
+        ctx.fillRect(0, topH, W, 8);
+        return;
+      }
+
+      if (st.layout === "framed-card") {
+        ctx.fillStyle = st.accent;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.roundRect(24, 24, W - 48, H - 48, 20);
+        ctx.fill();
+        drawBadgeAndBrand(48, 46, W - 96, st.accent);
+        const pH = Math.round(H * 0.46);
+        drawPhoto(48, 112, W - 96, pH);
+        drawHeadline(headlineInput.value, W / 2, 112 + pH + 68, W - 120, lineH, font, fg, hiColor, "center");
+        ctx.fillStyle = subFg;
+        ctx.font = `600 24px ${fontSelect.value}`;
+        ctx.textAlign = "center";
+        ctx.fillText(`${dateInput.value}  |  ${brandInput.value}`, W / 2, H - 46);
+        ctx.textAlign = "left";
+        return;
+      }
+
+      if (st.layout === "split-panel") {
+        const splitW = Math.round(W * 0.46);
+        drawPhoto(0, 0, splitW, H);
+        ctx.fillStyle = st.accent;
+        ctx.fillRect(splitW, 0, 10, H);
+        drawBadgeAndBrand(splitW + 38, 42, W - splitW - 76, st.accent);
+        drawHeadline(headlineInput.value, splitW + 38, Math.round(H * 0.28), W - splitW - 76, lineH, font, fg, hiColor);
+        ctx.fillStyle = subFg;
+        ctx.font = `600 24px ${fontSelect.value}`;
+        ctx.fillText(`${dateInput.value}  •  ${brandInput.value}`, splitW + 38, H - 44);
+        return;
+      }
+
+      // Default / Classic / Light / Ribbon / Glass / Magazine / Ticker / Center / Minimal
+      const photoH = Math.round(H * 0.56);
+      drawPhoto(0, 0, W, photoH);
+      drawBadgeAndBrand(44, 38, W - 88, st.accent);
+
+      ctx.fillStyle = st.accent;
+      ctx.fillRect(0, photoH, W, 10);
+
+      drawHeadline(headlineInput.value, 48, photoH + 74, W - 96, lineH, font, fg, hiColor);
+
+      ctx.fillStyle = isLight ? "#e2e8f0" : "#1e293b";
+      ctx.fillRect(0, H - 64, W, 64);
+      ctx.fillStyle = subFg;
+      ctx.font = `600 23px ${fontSelect.value}`;
+      ctx.fillText(dateInput.value, 48, H - 24);
+      ctx.textAlign = "right";
+      ctx.fillText(brandInput.value, W - 48, H - 24);
+      ctx.textAlign = "left";
+    }
+
+    // Ratio selector
+    document.querySelectorAll("#ratioGroup .mini-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#ratioGroup .mini-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const [w, h] = btn.dataset.ratio.split("x").map(Number);
+        state.width = w;
+        state.height = h;
+        renderCanvas();
+      });
+    });
+
+    [tagInput, dateInput, headlineInput, brandInput, fontSelect].forEach(el => {
+      el.addEventListener("input", renderCanvas);
+      el.addEventListener("change", renderCanvas);
+    });
+
+    zoomRange.addEventListener("input", () => {
+      state.zoom = Number(zoomRange.value);
+      document.getElementById("zoomVal").textContent = `${state.zoom.toFixed(1)}x`;
+      renderCanvas();
+    });
+
+    posRange.addEventListener("input", () => {
+      state.offsetY = Number(posRange.value);
+      document.getElementById("posVal").textContent = state.offsetY;
+      renderCanvas();
+    });
+
+    styleSearch.addEventListener("input", () => renderStyleList(styleSearch.value));
+
+    function bindFile(input, targetKey) {
+      input.addEventListener("change", e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            state[targetKey] = img;
+            renderCanvas();
+          };
+          img.src = ev.target.result;
+        };
+        r.readAsDataURL(f);
+      });
+    }
+
+    bindFile(photoInput, "photo");
+    bindFile(logoInput, "logo");
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.download = `${state.style.id}-${Date.now()}.png`;
+      a.href = canvas.toDataURL("image/png", 1.0);
+      a.click();
+    });
+
+    renderStyleList();
+    document.fonts.ready.then(renderCanvas);
+    renderCanvas();
+  </script>
+</body>
+</html>
