@@ -53,11 +53,11 @@
     }
     .studio {
       display: grid;
-      grid-template-columns: 360px 1fr 340px;
+      grid-template-columns: 375px 1fr 340px;
       gap: 16px;
       padding: 16px;
       flex: 1;
-      max-width: 1600px;
+      max-width: 1640px;
       width: 100%;
       margin: 0 auto;
     }
@@ -79,6 +79,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+    }
+    .section-divider {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     label {
       font-size: 12px;
@@ -97,10 +105,54 @@
       font-family: inherit;
       font-size: 13px;
     }
-    input[type="file"] { font-size: 12px; color: var(--muted); }
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      cursor: pointer;
+    }
+    input[type="file"] { font-size: 12px; color: var(--muted); width: 100%; }
     input[type="range"] { width: 100%; accent-color: var(--primary); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .preset-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-chip:hover {
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
     .mini-btn {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -126,15 +178,25 @@
       align-items: center;
       justify-content: center;
       padding: 18px;
-      gap: 14px;
+      gap: 12px;
     }
     canvas {
       max-width: 100%;
-      max-height: calc(100vh - 180px);
+      max-height: calc(100vh - 205px);
       width: auto;
       height: auto;
       border-radius: 10px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas.dragging {
+      cursor: grabbing;
+    }
+    .stage-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
     }
     .style-list {
       display: grid;
@@ -182,6 +244,11 @@
       font-size: 11px;
       color: var(--muted);
     }
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
     .export-btn {
       width: 100%;
       background: linear-gradient(135deg, #e11d48, #be123c);
@@ -195,6 +262,27 @@
       cursor: pointer;
     }
     .export-btn:hover { filter: brightness(1.08); }
+    .secondary-btn {
+      width: 100%;
+      background: var(--surface-2);
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .secondary-btn:hover {
+      border-color: #38bdf8;
+    }
+    .status-msg {
+      font-size: 12px;
+      color: #38bdf8;
+      min-height: 16px;
+      text-align: center;
+    }
     .ads-section {
       max-width: 1200px;
       width: 100%;
@@ -228,16 +316,21 @@
   </div>
 
   <div class="studio">
-    <!-- Left: Content & Media -->
+    <!-- Left: Content, Typography & Media -->
     <div class="panel">
-      <div class="panel-title">কন্টেন্ট ও মিডিয়া</div>
+      <div class="panel-title">
+        <span>কন্টেন্ট ও মিডিয়া</span>
+        <button type="button" class="preset-chip" id="resetAllBtn">সব রিসেট</button>
+      </div>
 
       <div>
         <label>ক্যানভাস সাইজ</label>
         <div class="grid-3" id="ratioGroup">
-          <button class="mini-btn active" data-ratio="1080x1080">1:1 স্কয়ার</button>
-          <button class="mini-btn" data-ratio="1080x1350">4:5 পোর্ট্রেট</button>
-          <button class="mini-btn" data-ratio="1280x720">16:9 ব্যানার</button>
+          <button type="button" class="mini-btn active" data-ratio="1080x1080">1:1 স্কয়ার</button>
+          <button type="button" class="mini-btn" data-ratio="1080x1350">4:5 পোর্ট্রেট</button>
+          <button type="button" class="mini-btn" data-ratio="1280x720">16:9 ব্যানার</button>
+          <button type="button" class="mini-btn" data-ratio="1080x1920">9:16 স্টোরি</button>
+          <button type="button" class="mini-btn" data-ratio="1200x630">FB শেয়ার</button>
         </div>
       </div>
 
@@ -252,54 +345,138 @@
         </div>
       </div>
 
+      <div class="preset-row" id="badgePresets">
+        <button type="button" class="preset-chip" data-tag="ব্রেকিং নিউজ">ব্রেকিং নিউজ</button>
+        <button type="button" class="preset-chip" data-tag="সর্বশেষ">সর্বশেষ</button>
+        <button type="button" class="preset-chip" data-tag="বিশেষ প্রতিবেদন">বিশেষ প্রতিবেদন</button>
+        <button type="button" class="preset-chip" data-tag="আন্তর্জাতিক">আন্তর্জাতিক</button>
+        <button type="button" class="preset-chip" data-tag="খেলা">খেলা</button>
+        <button type="button" class="preset-chip" data-tag="অর্থনীতি">অর্থনীতি</button>
+      </div>
+
       <div>
         <label>সংবাদ শিরোনাম (*হাইলাইট শব্দ*)</label>
         <textarea id="headlineInput" rows="3">দেশের অর্থনীতিতে নতুন *রেকর্ড রেমিট্যান্স* প্রবাহ, শীর্ষে প্রবাসীরা</textarea>
       </div>
 
-      <div class="grid-2">
-        <div>
-          <label>চ্যানেল / পেজ নাম</label>
-          <input id="brandInput" type="text" value="দৈনিক বার্তা" />
+      <div>
+        <label>সাব-লাইন / টিকার নোট (ঐচ্ছিক)</label>
+        <input id="sublineInput" type="text" placeholder="যেমন: বিস্তারিত আসছে... বা নিজস্ব প্রতিবেদক" />
+      </div>
+
+      <div class="section-divider">
+        <div class="grid-2">
+          <div>
+            <label>চ্যানেল / পেজ নাম</label>
+            <input id="brandInput" type="text" value="দৈনিক বার্তা" />
+          </div>
+          <div>
+            <label>ফন্ট</label>
+            <select id="fontSelect">
+              <option value="'Hind Siliguri', sans-serif">Hind Siliguri</option>
+              <option value="'Noto Serif Bengali', serif">Noto Serif Bengali</option>
+            </select>
+          </div>
         </div>
+
+        <div class="grid-2">
+          <div>
+            <label>হাইলাইট রঙ</label>
+            <input id="highlightColorInput" type="color" value="#facc15" />
+          </div>
+          <div style="display:flex; align-items:flex-end; padding-bottom:6px;">
+            <label class="check-row">
+              <input id="highlightPillCheck" type="checkbox" />
+              <span>হাইলাইট বক্স/পিল</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>ফন্ট সাইজ (<span id="fontSizeVal">100%</span>)</label>
+            <input id="fontSizeRange" type="range" min="75" max="135" step="5" value="100" />
+          </div>
+          <div>
+            <label>লাইন স্পেসিং (<span id="lineGapVal">1.32x</span>)</label>
+            <input id="lineGapRange" type="range" min="1.1" max="1.65" step="0.02" value="1.32" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider">
+        <div class="grid-2">
+          <div>
+            <label>নিউজের ছবি</label>
+            <input id="photoInput" type="file" accept="image/*" />
+          </div>
+          <div>
+            <label>লোগো (PNG)</label>
+            <input id="logoInput" type="file" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>ছবির জুম (<span id="zoomVal">1.0x</span>)</label>
+            <input id="zoomRange" type="range" min="1" max="2.5" step="0.05" value="1" />
+          </div>
+          <div>
+            <label>পজিশন X / Y (<span id="posVal">0, 0</span>)</label>
+            <input id="posRange" type="range" min="-260" max="260" step="5" value="0" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>ব্রাইটনেস (<span id="brightVal">100%</span>)</label>
+            <input id="brightRange" type="range" min="60" max="140" step="2" value="100" />
+          </div>
+          <div>
+            <label>ডার্ক ভিনইয়েট (<span id="vignetteVal">25%</span>)</label>
+            <input id="vignetteRange" type="range" min="0" max="80" step="5" value="25" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>লোগো পজিশন</label>
+            <select id="logoPosSelect">
+              <option value="top-right">Top Right</option>
+              <option value="top-left">Top Left</option>
+              <option value="bottom-right">Bottom Right</option>
+              <option value="bottom-left">Bottom Left</option>
+            </select>
+          </div>
+          <div>
+            <label>লোগো সাইজ / অপাসিটি (<span id="logoMetaVal">56px • 100%</span>)</label>
+            <input id="logoSizeRange" type="range" min="36" max="110" step="2" value="56" />
+          </div>
+        </div>
+
         <div>
-          <label>ফন্ট</label>
-          <select id="fontSelect">
-            <option value="'Hind Siliguri', sans-serif">Hind Siliguri</option>
-            <option value="'Noto Serif Bengali', serif">Noto Serif Bengali</option>
-          </select>
+          <label>লোগো অপাসিটি (<span id="logoOpacityVal">100%</span>)</label>
+          <input id="logoOpacityRange" type="range" min="20" max="100" step="5" value="100" />
         </div>
       </div>
 
       <div class="grid-2">
-        <div>
-          <label>নিউজের ছবি</label>
-          <input id="photoInput" type="file" accept="image/*" />
-        </div>
-        <div>
-          <label>লোগো (PNG)</label>
-          <input id="logoInput" type="file" accept="image/*" />
-        </div>
+        <button type="button" class="secondary-btn" id="saveBrandBtn">ব্র্যান্ড প্রিসেট সেভ</button>
+        <button type="button" class="secondary-btn" id="clearBrandBtn">সেভড প্রিসেট মুছুন</button>
       </div>
 
-      <div class="grid-2">
-        <div>
-          <label>ছবির জুম (<span id="zoomVal">1.0x</span>)</label>
-          <input id="zoomRange" type="range" min="1" max="2.5" step="0.05" value="1" />
-        </div>
-        <div>
-          <label>উল্লম্ব পজিশন (<span id="posVal">0</span>)</label>
-          <input id="posRange" type="range" min="-220" max="220" step="5" value="0" />
-        </div>
+      <div class="action-stack">
+        <button type="button" class="export-btn" id="downloadBtn">HD PNG ডাউনলোড করুন</button>
+        <button type="button" class="secondary-btn" id="copyBtn">ক্লিপবোর্ডে কপি করুন</button>
+        <div class="status-msg" id="statusMsg"></div>
       </div>
-
-      <button class="export-btn" id="downloadBtn">HD PNG ডাউনলোড করুন</button>
     </div>
 
     <!-- Center: Live Canvas -->
     <div class="stage">
       <canvas id="canvas" width="1080" height="1080"></canvas>
       <div id="activeStyleCaption" style="font-size:13px; color:#cbd5e1;"></div>
+      <div class="stage-hint">টিপস: ছবির ওপর ড্র্যাগ করে পজিশন বদলান এবং মাউস হুইলে জুম করুন</div>
     </div>
 
     <!-- Right: 108 Style Library -->
@@ -337,6 +514,8 @@
   </div>
 
   <script>
+    const STORAGE_KEY = "news_card_studio_brand_preset_v1";
+
     function drawRoundRect(ctx, x, y, w, h, r) {
       if (w < 2 * r) r = w / 2;
       if (h < 2 * r) r = h / 2;
@@ -395,8 +574,19 @@
       style: STYLES[0],
       photo: null,
       logo: null,
+      logoDataUrl: "",
       zoom: 1,
+      offsetX: 0,
       offsetY: 0,
+      brightness: 100,
+      vignette: 25,
+      fontScale: 100,
+      lineGap: 1.32,
+      customHighlight: "",
+      highlightPill: false,
+      logoPos: "top-right",
+      logoSize: 56,
+      logoOpacity: 100,
       width: 1080,
       height: 1080
     };
@@ -407,16 +597,47 @@
     const tagInput = document.getElementById("tagInput");
     const dateInput = document.getElementById("dateInput");
     const headlineInput = document.getElementById("headlineInput");
+    const sublineInput = document.getElementById("sublineInput");
     const brandInput = document.getElementById("brandInput");
     const fontSelect = document.getElementById("fontSelect");
+    const highlightColorInput = document.getElementById("highlightColorInput");
+    const highlightPillCheck = document.getElementById("highlightPillCheck");
+    const fontSizeRange = document.getElementById("fontSizeRange");
+    const lineGapRange = document.getElementById("lineGapRange");
     const photoInput = document.getElementById("photoInput");
     const logoInput = document.getElementById("logoInput");
     const zoomRange = document.getElementById("zoomRange");
     const posRange = document.getElementById("posRange");
+    const brightRange = document.getElementById("brightRange");
+    const vignetteRange = document.getElementById("vignetteRange");
+    const logoPosSelect = document.getElementById("logoPosSelect");
+    const logoSizeRange = document.getElementById("logoSizeRange");
+    const logoOpacityRange = document.getElementById("logoOpacityRange");
     const styleListEl = document.getElementById("styleList");
     const styleSearch = document.getElementById("styleSearch");
     const filteredCountEl = document.getElementById("filteredCount");
     const activeStyleCaption = document.getElementById("activeStyleCaption");
+    const statusMsg = document.getElementById("statusMsg");
+
+    function setStatus(msg) {
+      statusMsg.textContent = msg;
+      if (!msg) return;
+      clearTimeout(setStatus._t);
+      setStatus._t = setTimeout(() => { statusMsg.textContent = ""; }, 2600);
+    }
+
+    function syncHighlightColorToStyle() {
+      const isLight = state.style.mode === "light";
+      const defHi = isLight ? state.style.accent : state.style.highlight;
+      if (!state.customHighlight) {
+        highlightColorInput.value = defHi;
+      }
+    }
+
+    function getActiveHighlightColor() {
+      if (state.customHighlight) return state.customHighlight;
+      return state.style.mode === "light" ? state.style.accent : state.style.highlight;
+    }
 
     function renderStyleList(filterText = "") {
       const q = filterText.trim().toLowerCase();
@@ -439,6 +660,8 @@
         `;
         card.addEventListener("click", () => {
           state.style = st;
+          state.customHighlight = "";
+          syncHighlightColorToStyle();
           renderStyleList(styleSearch.value);
           renderCanvas();
         });
@@ -481,16 +704,41 @@
       });
       if (cur.length) lines.push({ tokens: cur, width: curW });
 
+      const fontPx = parseInt(font, 10) || 48;
+
       lines.forEach((line, idx) => {
         let dx = x;
         if (align === "center") dx = x - line.width / 2;
         const dy = y + idx * lineH;
+
         line.tokens.forEach(t => {
-          ctx.fillStyle = t.hi ? hiColor : fg;
-          ctx.fillText(t.word, dx, dy);
-          dx += ctx.measureText(t.word).width + spW;
+          const w = ctx.measureText(t.word).width;
+          if (t.hi && state.highlightPill) {
+            ctx.save();
+            ctx.fillStyle = hiColor;
+            drawRoundRect(ctx, dx - 6, dy - fontPx * 0.82, w + 12, fontPx * 1.08, 8);
+            ctx.fill();
+            ctx.fillStyle = "#090d16";
+            ctx.fillText(t.word, dx, dy);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = t.hi ? hiColor : fg;
+            ctx.fillText(t.word, dx, dy);
+          }
+          dx += w + spW;
         });
       });
+
+      const subText = sublineInput.value.trim();
+      if (subText) {
+        const subY = y + lines.length * lineH + Math.round(fontPx * 0.25);
+        ctx.save();
+        ctx.font = `600 ${Math.max(20, Math.round(fontPx * 0.48))}px ${fontSelect.value}`;
+        ctx.fillStyle = state.style.mode === "light" ? "#334155" : "#cbd5e1";
+        ctx.textAlign = align;
+        ctx.fillText(subText, x, subY);
+        ctx.restore();
+      }
     }
 
     function drawPhoto(x, y, w, h, radius = 0) {
@@ -504,12 +752,26 @@
       ctx.clip();
 
       if (state.photo) {
+        ctx.filter = `brightness(${state.brightness}%)`;
         const scale = Math.max(w / state.photo.width, h / state.photo.height) * state.zoom;
         const dw = state.photo.width * scale;
         const dh = state.photo.height * scale;
-        const dx = x + (w - dw) / 2;
+        const dx = x + (w - dw) / 2 + state.offsetX;
         const dy = y + (h - dh) / 2 + state.offsetY;
         ctx.drawImage(state.photo, dx, dy, dw, dh);
+        ctx.filter = "none";
+
+        if (state.vignette > 0) {
+          const alpha = (state.vignette / 100) * 0.85;
+          const vGrad = ctx.createRadialGradient(
+            x + w / 2, y + h / 2, Math.min(w, h) * 0.2,
+            x + w / 2, y + h / 2, Math.max(w, h) * 0.75
+          );
+          vGrad.addColorStop(0, "rgba(0,0,0,0)");
+          vGrad.addColorStop(1, `rgba(0,0,0,${alpha.toFixed(2)})`);
+          ctx.fillStyle = vGrad;
+          ctx.fillRect(x, y, w, h);
+        }
       } else {
         ctx.fillStyle = state.style.mode === "light" ? "#e2e8f0" : "#1e293b";
         ctx.fillRect(x, y, w, h);
@@ -519,6 +781,32 @@
         ctx.fillText("ছবি আপলোড করুন", x + w / 2, y + h / 2);
         ctx.textAlign = "left";
       }
+      ctx.restore();
+    }
+
+    function drawLogoAtCorner(W, H) {
+      if (!state.logo) return;
+      ctx.save();
+      ctx.globalAlpha = state.logoOpacity / 100;
+      const lh = state.logoSize;
+      const lw = lh * (state.logo.width / state.logo.height);
+      const padX = 44;
+      const padY = 38;
+      let lx = W - padX - lw;
+      let ly = padY;
+
+      if (state.logoPos === "top-left") {
+        lx = padX;
+        ly = padY;
+      } else if (state.logoPos === "bottom-right") {
+        lx = W - padX - lw;
+        ly = H - padY - lh;
+      } else if (state.logoPos === "bottom-left") {
+        lx = padX;
+        ly = H - padY - lh;
+      }
+
+      ctx.drawImage(state.logo, lx, ly, lw, lh);
       ctx.restore();
     }
 
@@ -534,11 +822,7 @@
         ctx.fillText(tag, x + 20, y + 33);
       }
 
-      if (state.logo) {
-        const lh = 56;
-        const lw = lh * (state.logo.width / state.logo.height);
-        ctx.drawImage(state.logo, x + boxW - lw, y - 4, lw, lh);
-      } else if (brandInput.value.trim()) {
+      if (!state.logo && brandInput.value.trim()) {
         const bText = brandInput.value.trim();
         ctx.font = `700 26px ${fontSelect.value}`;
         const bw = ctx.measureText(bText).width + 32;
@@ -561,9 +845,10 @@
       const bg = isLight ? "#f8fafc" : "#0f172a";
       const fg = isLight ? "#0f172a" : "#ffffff";
       const subFg = isLight ? "#475569" : "#cbd5e1";
-      const hiColor = isLight ? st.accent : st.highlight;
-      const fontSize = Math.round(Math.min(W, H) * 0.048);
-      const lineH = Math.round(fontSize * 1.32);
+      const hiColor = getActiveHighlightColor();
+      const baseFontSize = Math.round(Math.min(W, H) * 0.048);
+      const fontSize = Math.round(baseFontSize * (state.fontScale / 100));
+      const lineH = Math.round(fontSize * state.lineGap);
       const font = `700 ${fontSize}px ${fontSelect.value}`;
 
       ctx.clearRect(0, 0, W, H);
@@ -583,10 +868,11 @@
         drawBadgeAndBrand(44, 40, W - 88, st.accent);
         ctx.fillStyle = st.accent;
         ctx.fillRect(48, H * 0.62, 10, H * 0.24);
-        drawHeadline(headlineInput.value, 76, H * 0.66, W - 128, lineH, font, "#ffffff", st.highlight);
+        drawHeadline(headlineInput.value, 76, H * 0.66, W - 128, lineH, font, "#ffffff", hiColor);
         ctx.fillStyle = "#cbd5e1";
         ctx.font = `600 24px ${fontSelect.value}`;
         ctx.fillText(`${dateInput.value}  •  ${brandInput.value}`, 76, H - 42);
+        drawLogoAtCorner(W, H);
         return;
       }
 
@@ -597,6 +883,7 @@
         drawPhoto(0, topH, W, H - topH);
         ctx.fillStyle = st.accent;
         ctx.fillRect(0, topH, W, 8);
+        drawLogoAtCorner(W, H);
         return;
       }
 
@@ -615,6 +902,7 @@
         ctx.textAlign = "center";
         ctx.fillText(`${dateInput.value}  |  ${brandInput.value}`, W / 2, H - 46);
         ctx.textAlign = "left";
+        drawLogoAtCorner(W, H);
         return;
       }
 
@@ -628,6 +916,7 @@
         ctx.fillStyle = subFg;
         ctx.font = `600 24px ${fontSelect.value}`;
         ctx.fillText(`${dateInput.value}  •  ${brandInput.value}`, splitW + 38, H - 44);
+        drawLogoAtCorner(W, H);
         return;
       }
 
@@ -642,10 +931,11 @@
         ctx.strokeStyle = st.accent;
         ctx.lineWidth = 4;
         ctx.stroke();
-        drawHeadline(headlineInput.value, 68, boxY + 68, W - 136, lineH, font, "#ffffff", st.highlight);
+        drawHeadline(headlineInput.value, 68, boxY + 68, W - 136, lineH, font, "#ffffff", hiColor);
         ctx.fillStyle = "#cbd5e1";
         ctx.font = `600 23px ${fontSelect.value}`;
         ctx.fillText(`${dateInput.value}  •  ${brandInput.value}`, 68, boxY + boxH - 28);
+        drawLogoAtCorner(W, H);
         return;
       }
 
@@ -661,6 +951,7 @@
         ctx.textAlign = "center";
         ctx.fillText(`${dateInput.value}  •  ${brandInput.value}`, W / 2, H - 40);
         ctx.textAlign = "left";
+        drawLogoAtCorner(W, H);
         return;
       }
 
@@ -677,6 +968,7 @@
         ctx.fillStyle = subFg;
         ctx.font = `600 23px ${fontSelect.value}`;
         ctx.fillText(brandInput.value, 48, H - 30);
+        drawLogoAtCorner(W, H);
         return;
       }
 
@@ -690,6 +982,7 @@
         ctx.fillStyle = subFg;
         ctx.font = `600 24px ${fontSelect.value}`;
         ctx.fillText(`${dateInput.value}  |  ${brandInput.value}`, 68, H - 36);
+        drawLogoAtCorner(W, H);
         return;
       }
 
@@ -710,8 +1003,10 @@
       ctx.textAlign = "right";
       ctx.fillText(brandInput.value, W - 48, H - 24);
       ctx.textAlign = "left";
+      drawLogoAtCorner(W, H);
     }
 
+    // Ratio selector
     document.querySelectorAll("#ratioGroup .mini-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#ratioGroup .mini-btn").forEach(b => b.classList.remove("active"));
@@ -723,10 +1018,44 @@
       });
     });
 
-    [tagInput, dateInput, headlineInput, brandInput, fontSelect].forEach(el => {
+    // Badge presets
+    document.querySelectorAll("#badgePresets .preset-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        tagInput.value = chip.dataset.tag;
+        renderCanvas();
+      });
+    });
+
+    [tagInput, dateInput, headlineInput, sublineInput, brandInput, fontSelect].forEach(el => {
       el.addEventListener("input", renderCanvas);
       el.addEventListener("change", renderCanvas);
     });
+
+    highlightColorInput.addEventListener("input", () => {
+      state.customHighlight = highlightColorInput.value;
+      renderCanvas();
+    });
+
+    highlightPillCheck.addEventListener("change", () => {
+      state.highlightPill = highlightPillCheck.checked;
+      renderCanvas();
+    });
+
+    fontSizeRange.addEventListener("input", () => {
+      state.fontScale = Number(fontSizeRange.value);
+      document.getElementById("fontSizeVal").textContent = `${state.fontScale}%`;
+      renderCanvas();
+    });
+
+    lineGapRange.addEventListener("input", () => {
+      state.lineGap = Number(lineGapRange.value);
+      document.getElementById("lineGapVal").textContent = `${state.lineGap.toFixed(2)}x`;
+      renderCanvas();
+    });
+
+    function updatePosLabels() {
+      document.getElementById("posVal").textContent = `${Math.round(state.offsetX)}, ${Math.round(state.offsetY)}`;
+    }
 
     zoomRange.addEventListener("input", () => {
       state.zoom = Number(zoomRange.value);
@@ -736,39 +1065,268 @@
 
     posRange.addEventListener("input", () => {
       state.offsetY = Number(posRange.value);
-      document.getElementById("posVal").textContent = state.offsetY;
+      updatePosLabels();
       renderCanvas();
     });
 
-    styleSearch.addEventListener("input", () => renderStyleList(styleSearch.value));
+    brightRange.addEventListener("input", () => {
+      state.brightness = Number(brightRange.value);
+      document.getElementById("brightVal").textContent = `${state.brightness}%`;
+      renderCanvas();
+    });
 
-    function bindFile(input, targetKey) {
-      input.addEventListener("change", e => {
-        const f = e.target.files[0];
-        if (!f) return;
-        const r = new FileReader();
-        r.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            state[targetKey] = img;
-            renderCanvas();
-          };
-          img.src = ev.target.result;
-        };
-        r.readAsDataURL(f);
-      });
+    vignetteRange.addEventListener("input", () => {
+      state.vignette = Number(vignetteRange.value);
+      document.getElementById("vignetteVal").textContent = `${state.vignette}%`;
+      renderCanvas();
+    });
+
+    logoPosSelect.addEventListener("change", () => {
+      state.logoPos = logoPosSelect.value;
+      renderCanvas();
+    });
+
+    logoSizeRange.addEventListener("input", () => {
+      state.logoSize = Number(logoSizeRange.value);
+      document.getElementById("logoMetaVal").textContent = `${state.logoSize}px • ${state.logoOpacity}%`;
+      renderCanvas();
+    });
+
+    logoOpacityRange.addEventListener("input", () => {
+      state.logoOpacity = Number(logoOpacityRange.value);
+      document.getElementById("logoOpacityVal").textContent = `${state.logoOpacity}%`;
+      document.getElementById("logoMetaVal").textContent = `${state.logoSize}px • ${state.logoOpacity}%`;
+      renderCanvas();
+    });
+
+    // Drag-on-canvas photo pan & wheel zoom
+    let isDragging = false;
+    let lastClientX = 0;
+    let lastClientY = 0;
+
+    function getCanvasScaleFactor() {
+      const rect = canvas.getBoundingClientRect();
+      return rect.width ? canvas.width / rect.width : 1;
     }
 
-    bindFile(photoInput, "photo");
-    bindFile(logoInput, "logo");
+    canvas.addEventListener("pointerdown", e => {
+      if (!state.photo) return;
+      isDragging = true;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      canvas.classList.add("dragging");
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      if (!isDragging) return;
+      const factor = getCanvasScaleFactor();
+      state.offsetX += (e.clientX - lastClientX) * factor;
+      state.offsetY += (e.clientY - lastClientY) * factor;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      posRange.value = Math.max(-260, Math.min(260, Math.round(state.offsetY)));
+      updatePosLabels();
+      renderCanvas();
+    });
+
+    function stopDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      canvas.classList.remove("dragging");
+      if (e && canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    canvas.addEventListener("pointerup", stopDrag);
+    canvas.addEventListener("pointercancel", stopDrag);
+
+    canvas.addEventListener("wheel", e => {
+      if (!state.photo) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.1 : -0.1;
+      state.zoom = Math.max(1, Math.min(2.5, Number((state.zoom + delta).toFixed(2))));
+      zoomRange.value = state.zoom;
+      document.getElementById("zoomVal").textContent = `${state.zoom.toFixed(1)}x`;
+      renderCanvas();
+    }, { passive: false });
+
+    styleSearch.addEventListener("input", () => renderStyleList(styleSearch.value));
+
+    function setLogoFromDataUrl(dataUrl) {
+      if (!dataUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        state.logo = img;
+        state.logoDataUrl = dataUrl;
+        renderCanvas();
+      };
+      img.src = dataUrl;
+    }
+
+    photoInput.addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          state.photo = img;
+          state.offsetX = 0;
+          state.offsetY = 0;
+          state.zoom = 1;
+          zoomRange.value = "1";
+          posRange.value = "0";
+          document.getElementById("zoomVal").textContent = "1.0x";
+          updatePosLabels();
+          renderCanvas();
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    });
+
+    logoInput.addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => setLogoFromDataUrl(ev.target.result);
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById("saveBrandBtn").addEventListener("click", () => {
+      const payload = {
+        tag: tagInput.value,
+        brand: brandInput.value,
+        font: fontSelect.value,
+        styleId: state.style.id,
+        customHighlight: state.customHighlight,
+        highlightPill: state.highlightPill,
+        logoPos: state.logoPos,
+        logoSize: state.logoSize,
+        logoOpacity: state.logoOpacity,
+        logoDataUrl: state.logoDataUrl
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        setStatus("ব্র্যান্ড প্রিসেট সেভ হয়েছে!");
+      } catch (err) {
+        setStatus("লোগো বড় হলে প্রিসেট সেভ হতে সমস্যা হতে পারে।");
+      }
+    });
+
+    document.getElementById("clearBrandBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      setStatus("সেভড প্রিসেট মুছে ফেলা হয়েছে।");
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      state.photo = null;
+      state.logo = null;
+      state.logoDataUrl = "";
+      state.zoom = 1;
+      state.offsetX = 0;
+      state.offsetY = 0;
+      state.brightness = 100;
+      state.vignette = 25;
+      state.fontScale = 100;
+      state.lineGap = 1.32;
+      state.customHighlight = "";
+      state.highlightPill = false;
+      state.logoPos = "top-right";
+      state.logoSize = 56;
+      state.logoOpacity = 100;
+
+      photoInput.value = "";
+      logoInput.value = "";
+      sublineInput.value = "";
+      zoomRange.value = "1";
+      posRange.value = "0";
+      brightRange.value = "100";
+      vignetteRange.value = "25";
+      fontSizeRange.value = "100";
+      lineGapRange.value = "1.32";
+      logoPosSelect.value = "top-right";
+      logoSizeRange.value = "56";
+      logoOpacityRange.value = "100";
+      highlightPillCheck.checked = false;
+
+      document.getElementById("zoomVal").textContent = "1.0x";
+      document.getElementById("brightVal").textContent = "100%";
+      document.getElementById("vignetteVal").textContent = "25%";
+      document.getElementById("fontSizeVal").textContent = "100%";
+      document.getElementById("lineGapVal").textContent = "1.32x";
+      document.getElementById("logoOpacityVal").textContent = "100%";
+      document.getElementById("logoMetaVal").textContent = "56px • 100%";
+      updatePosLabels();
+      syncHighlightColorToStyle();
+      renderCanvas();
+      setStatus("সব সেটিংস রিসেট করা হয়েছে।");
+    });
 
     document.getElementById("downloadBtn").addEventListener("click", () => {
       const a = document.createElement("a");
       a.download = `${state.style.id}-${Date.now()}.png`;
       a.href = canvas.toDataURL("image/png", 1.0);
       a.click();
+      setStatus("HD PNG ডাউনলোড শুরু হয়েছে!");
     });
 
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+        setStatus("এই ব্রাউজারে কপি সমর্থিত নয়, PNG ডাউনলোড করুন।");
+        return;
+      }
+      try {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        setStatus("কার্ড ক্লিপবোর্ডে কপি হয়েছে! এখন Ctrl+V দিয়ে পেস্ট করুন।");
+      } catch (err) {
+        setStatus("কপি করা যায়নি—HTTPS বা ব্রাউজার পারমিশন চেক করুন।");
+      }
+    });
+
+    function loadSavedPreset() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.tag !== undefined) tagInput.value = p.tag;
+        if (p.brand !== undefined) brandInput.value = p.brand;
+        if (p.font) fontSelect.value = p.font;
+        if (p.styleId) {
+          const found = STYLES.find(s => s.id === p.styleId);
+          if (found) state.style = found;
+        }
+        state.customHighlight = p.customHighlight || "";
+        state.highlightPill = Boolean(p.highlightPill);
+        highlightPillCheck.checked = state.highlightPill;
+
+        if (p.logoPos) {
+          state.logoPos = p.logoPos;
+          logoPosSelect.value = p.logoPos;
+        }
+        if (p.logoSize) {
+          state.logoSize = Number(p.logoSize);
+          logoSizeRange.value = state.logoSize;
+        }
+        if (p.logoOpacity) {
+          state.logoOpacity = Number(p.logoOpacity);
+          logoOpacityRange.value = state.logoOpacity;
+        }
+        document.getElementById("logoOpacityVal").textContent = `${state.logoOpacity}%`;
+        document.getElementById("logoMetaVal").textContent = `${state.logoSize}px • ${state.logoOpacity}%`;
+        if (p.logoDataUrl) {
+          setLogoFromDataUrl(p.logoDataUrl);
+        }
+      } catch (err) {
+        // Ignore storage parse error
+      }
+    }
+
+    loadSavedPreset();
+    syncHighlightColorToStyle();
     renderStyleList();
     renderCanvas();
     if (document.fonts && document.fonts.ready) {
